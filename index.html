@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Spanish flashcards</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Spanish flashcards</h1>
+    <p id="summary" class="muted"></p>
+  </header>
+
+  <div id="problems" class="problems" hidden></div>
+
+  <main>
+    <section id="setup">
+      <h2>Practise</h2>
+      <fieldset>
+        <legend>Categories</legend>
+        <div id="category-list" class="checks"></div>
+      </fieldset>
+      <fieldset>
+        <legend>Lessons</legend>
+        <div id="lesson-list" class="checks"></div>
+      </fieldset>
+      <div class="row">
+        <label>Direction
+          <select id="direction">
+            <option value="en-es">English → Spanish</option>
+            <option value="es-en">Spanish → English</option>
+            <option value="mixed">Both, mixed</option>
+          </select>
+        </label>
+        <label>Answers
+          <select id="mode">
+            <option value="choice">Multiple choice</option>
+            <option value="typing">Type the answer</option>
+            <option value="mixed">Both, mixed</option>
+          </select>
+        </label>
+        <label>Cards per round
+          <input id="size" type="number" min="1" max="500">
+        </label>
+      </div>
+      <button id="start" class="primary">Start</button>
+      <p id="start-note" class="muted"></p>
+    </section>
+
+    <section id="quiz" hidden>
+      <div class="quiz-top">
+        <span id="position" class="muted"></span>
+        <button id="stop" class="link">End round</button>
+      </div>
+      <div id="tags" class="tags"></div>
+      <p id="direction-label" class="muted"></p>
+      <div class="prompt-row">
+        <p id="prompt" class="prompt"></p>
+        <button id="hear" class="hear" title="Hear the Spanish" hidden>🔊 Hear it</button>
+      </div>
+
+      <div id="choices" class="choices"></div>
+
+      <form id="typing" hidden>
+        <input id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer">
+        <div id="accent-keys" class="accent-keys"></div>
+        <button type="submit" class="primary">Check</button>
+      </form>
+
+      <div id="feedback" class="feedback" hidden>
+        <p id="result"></p>
+        <p id="note" class="muted"></p>
+        <div class="row">
+          <button id="next" class="primary">Next</button>
+          <button id="learned">Mark as learned</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="done" hidden>
+      <h2>Round finished</h2>
+      <p id="score"></p>
+      <h3>Missed cards</h3>
+      <p class="muted">Copy this and paste it to Claude to have your mistakes explained.</p>
+      <textarea id="missed" rows="8" readonly></textarea>
+      <div class="row">
+        <button id="copy-missed">Copy missed cards</button>
+        <button id="again" class="primary">Back to start</button>
+      </div>
+      <p id="copy-note" class="muted"></p>
+    </section>
+
+    <section id="manage">
+      <details>
+        <summary>Learned cards</summary>
+        <p class="muted">These don't come up in practice. Unmark one to bring it back.</p>
+        <ul id="learned-list"></ul>
+      </details>
+      <details>
+        <summary>Save or load progress</summary>
+        <p class="muted">Your progress is kept in this browser. Save it to a file to back it up or move it to another browser.</p>
+        <div class="row">
+          <button id="save-progress">Save progress to a file</button>
+          <label class="file-button">Load progress from a file
+            <input id="load-progress" type="file" accept=".json,application/json">
+          </label>
+          <button id="reset-progress" class="danger">Clear all progress</button>
+        </div>
+        <p id="progress-note" class="muted"></p>
+      </details>
+    </section>
+  </main>
+
+  <script src="lib/flashcards.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

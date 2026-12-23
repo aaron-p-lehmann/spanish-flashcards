@@ -1,0 +1,6 @@
+// The word files the page loads, in order. Add a new file's name here.
+FLASHCARDS.wordFiles([
+  "lesson-1-ar-verbs.js",
+  "lesson-2-ser-estar.js",
+  "lucia-dec-22.js"
+]);
