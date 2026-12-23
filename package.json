@@ -4,6 +4,12 @@
   "private": true,
   "description": "Spanish (Spain) flashcards that run from a local file",
   "scripts": {
-    "test": "node --test tests/*.test.js"
+    "test": "node --test --experimental-test-coverage --test-coverage-lines=90 --test-coverage-branches=90 --test-coverage-functions=90 --test-coverage-exclude=\"tests/**\" --test-coverage-exclude=\"words/**\" --test-coverage-exclude=\"settings/**\" tests/*.test.js"
+  },
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  },
+  "engines": {
+    "node": ">=22.8"
   }
 }

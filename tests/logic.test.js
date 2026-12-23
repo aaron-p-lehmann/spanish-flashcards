@@ -183,3 +183,46 @@ test("a missed card comes back a few cards later, a limited number of times", ()
   assert.equal(F.requeueMissed(queue, 6, spacing), false, "already back twice");
   assert.equal(queue.length, 7);
 });
+
+test("defaults and edge cases", () => {
+  const reg = F.makeRegistry();
+  reg.add({ lesson: "z" });
+  reg.add({ lesson: "z", file: "f.js", cards: [{ es: "sí", en: "yes", categories: ["phrase"] }] });
+  assert.equal(reg.cards[0]._file, "f.js");
+  assert.equal(reg.cards[0].lesson, "z");
+  assert.equal(typeof F.makeRandom(0)(), "number");
+  assert.equal(F.shuffle([1, 2, 3]).length, 3);
+  assert.equal(F.choicesFor(playa, deck, "en-es").length, 4);
+  assert.deepEqual(F.mergeSpacing().intervalsDays, F.DEFAULT_SPACING.intervalsDays);
+  const p = {};
+  F.setLearned(p, "x", true, 1);
+  F.setLearned(p, "x", false, 2);
+  assert.equal(p.x.learned, false);
+  assert.equal(p.x.learnedAt, undefined);
+  assert.equal(F.filterCards(deck).length, deck.length);
+  assert.equal(F.buildSession(deck, {}).length, deck.length);
+  assert.equal(F.pickVoice(), null);
+  assert.match(F.missedReport([{ direction: "es-en", prompt: "muy", expected: "very" }], 0), /I answered ""/);
+  const noArticleAlt = { es: ["la tele", "televisión"], en: "the TV", categories: ["noun"], gender: "f" };
+  assert.equal(F.checkAnswer(noArticleAlt, "en-es", "el tele").result, "article");
+  assert.equal(F.checkAnswer(noArticleAlt, "en-es", "radio").result, "wrong");
+});
+
+test("validation catches empty values, spacing, categories, lessons and gender", () => {
+  const cards = [
+    { en: "x", categories: [], lesson: "x" },
+    { es: " hola", en: "", categories: ["phrase", "phrase"] },
+    { es: "rojo", en: "red", categories: ["adjective"], gender: "m", lesson: "x" },
+    { es: "el sol", en: "the sun", categories: ["noun"], gender: "n", lesson: "x" },
+    { es: "sol", en: ["sun", 5], categories: ["noun"], lesson: "x" }
+  ];
+  const errors = F.validateCards(cards).join("\n");
+  assert.match(errors, /card 1 \(\?\): missing "es"/);
+  assert.match(errors, /needs at least one category/);
+  assert.match(errors, /spaces at the start or end/);
+  assert.match(errors, /empty or non-text value/);
+  assert.match(errors, /a category is listed twice/);
+  assert.match(errors, /no lesson/);
+  assert.match(errors, /only nouns take "gender"/);
+  assert.match(errors, /nouns need "gender": "m" or "f"/);
+});
