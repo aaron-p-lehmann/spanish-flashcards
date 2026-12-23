@@ -171,10 +171,14 @@
 
   function current() { return round.queue[round.index]; }
 
+  function updatePosition() {
+    $("position").textContent = "Card " + (round.index + 1) + " of " + round.queue.length;
+  }
+
   function showQuestion() {
     var q = current();
     var card = q.card;
-    $("position").textContent = "Card " + (round.index + 1) + " of " + round.queue.length;
+    updatePosition();
     var tags = $("tags"); tags.innerHTML = "";
     F.asList(card.categories).forEach(function (cat) { tags.appendChild(el("span", F.CATEGORIES[cat])); });
     tags.appendChild(el("span", registry.lessons[card.lesson] || card.lesson));
@@ -216,6 +220,7 @@
     else {
       round.missed.push({ direction: q.direction, prompt: F.promptFor(q.card, q.direction), answer: text, expected: check.expected, result: check.result });
       q.requeued = F.requeueMissed(round.queue, round.index, spacing);
+      updatePosition();
     }
 
     if (q.mode === "choice") {
@@ -354,6 +359,7 @@
       round.queue = round.queue.filter(function (q, i) { return i <= round.index || F.cardId(q.card) !== id; });
       $("learned").disabled = true;
       $("learned").textContent = "Marked as learned";
+      updatePosition();
       updateSummary();
     });
     $("typing").addEventListener("submit", function (e) { e.preventDefault(); answer($("answer").value); });

@@ -16,6 +16,10 @@ const readline = require("readline");
 const F = require("./lib/flashcards");
 const { loadAll } = require("./lib/load-node");
 
+// Where output goes. Tests swap these out.
+let out = (text) => console.log(text);
+let err = (text) => console.error(text);
+
 function parseArgs(argv) {
   const opts = { _: [] };
   for (let i = 0; i < argv.length; i++) {
@@ -76,11 +80,12 @@ function cmdPick(registry, opts) {
   cards.forEach((card, i) => {
     const direction = chooseDirection(opts, random);
     const mode = chooseMode(opts, random);
-    console.log((i + 1) + ". [" + F.cardId(card) + "] " + direction + " " + mode + ": " + F.promptFor(card, direction));
+    out((i + 1) + ". [" + F.cardId(card) + "] " + direction + " " + mode + ": " + F.promptFor(card, direction));
     if (mode === "choice") {
-      F.choicesFor(card, registry.cards, direction, random, 4).forEach((o, j) => console.log("     " + "abcd"[j] + ") " + o));
+      F.choicesFor(card, registry.cards, direction, random, 4).forEach((o, j) => out("     " + "abcd"[j] + ") " + o));
     }
   });
+  return 0;
 }
 
 function cmdCheck(registry, opts) {
@@ -89,63 +94,91 @@ function cmdCheck(registry, opts) {
   if (!F.DIRECTIONS[direction]) throw new Error("Unknown direction \"" + direction + "\". Use en-es or es-en.");
   const card = findCard(registry, id);
   const { r, text } = describeCheck(card, direction, rest.join(" "));
-  console.log(text);
-  process.exitCode = r.correct ? 0 : 1;
+  out(text);
+  return r.correct ? 0 : 1;
 }
 
 function cmdList(registry, opts) {
   F.filterCards(registry.cards, { categories: list(opts.category), lessons: list(opts.lesson) }).forEach((c) => {
-    console.log(F.cardId(c) + "\t" + F.asList(c.en)[0] + "\t" + F.asList(c.categories).join(",") + "\t" + c.lesson);
+    out(F.cardId(c) + "\t" + F.asList(c.en)[0] + "\t" + F.asList(c.categories).join(",") + "\t" + c.lesson);
   });
+  return 0;
 }
 
 function cmdValidate(registry) {
   const errors = F.validateCards(registry.cards, registry.lessons);
-  if (errors.length) { errors.forEach((e) => console.error(e)); process.exitCode = 1; }
-  else console.log("All " + registry.cards.length + " cards look fine.");
+  if (errors.length) { errors.forEach((e) => err(e)); return 1; }
+  out("All " + registry.cards.length + " cards look fine.");
+  return 0;
 }
 
-async function cmdQuiz(registry, opts) {
+async function cmdQuiz(registry, opts, input) {
   const { random, cards } = pickCards(registry, opts);
-  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  const ask = (q) => new Promise((res) => rl.question(q, res));
+  const rl = readline.createInterface({ input: input || process.stdin, terminal: false });
+  const lines = rl[Symbol.asyncIterator]();
+  const ask = async (q) => {
+    out(q);
+    const next = await lines.next();
+    return next.done ? "" : next.value;
+  };
   let right = 0;
   const missed = [];
   for (const card of cards) {
     const direction = chooseDirection(opts, random);
     const mode = chooseMode(opts, random);
-    console.log("\n" + F.DIRECTIONS[direction] + ": " + F.promptFor(card, direction));
+    out("\n" + F.DIRECTIONS[direction] + ": " + F.promptFor(card, direction));
     let answer;
     if (mode === "choice") {
       const options = F.choicesFor(card, registry.cards, direction, random, 4);
-      options.forEach((o, j) => console.log("  " + (j + 1) + ") " + o));
+      options.forEach((o, j) => out("  " + (j + 1) + ") " + o));
       const n = parseInt(await ask("Number: "), 10);
       answer = options[n - 1] || "";
     } else {
       answer = await ask("> ");
     }
     const { r, text } = describeCheck(card, direction, answer);
-    console.log(text);
+    out(text);
     if (r.correct) right++;
     else missed.push({ direction, prompt: F.promptFor(card, direction), answer, expected: r.expected, result: r.result });
   }
   rl.close();
-  console.log("\n" + right + " of " + cards.length + " right.");
-  if (missed.length) console.log("\n" + F.missedReport(missed, Date.now()));
+  out("\n" + right + " of " + cards.length + " right.");
+  if (missed.length) out("\n" + F.missedReport(missed, Date.now()));
+  return 0;
 }
 
-async function main() {
-  const opts = parseArgs(process.argv.slice(2));
-  const registry = loadAll();
-  const cmd = opts._[0] || "help";
-  if (cmd === "pick") cmdPick(registry, opts);
-  else if (cmd === "check") cmdCheck(registry, opts);
-  else if (cmd === "list") cmdList(registry, opts);
-  else if (cmd === "validate") cmdValidate(registry);
-  else if (cmd === "quiz") await cmdQuiz(registry, opts);
-  else {
-    console.log("Commands: quiz, pick, check, list, validate. See the top of cli.js or the README.");
+/*
+ * Runs one command. argv is the list of words after "node cli.js".
+ * options (for tests): root (folder with words/ and settings/), input (stream
+ * of answers for quiz), out and err (functions that take a line of text).
+ * Gives back the exit code: 0 fine, 1 wrong answer or bad word files, 2 error.
+ */
+async function main(argv, options = {}) {
+  if (options.out) out = options.out;
+  if (options.err) err = options.err;
+  try {
+    return await run(argv, options);
+  } catch (e) {
+    err("Error: " + e.message);
+    return 2;
   }
 }
 
-main().catch((e) => { console.error("Error: " + e.message); process.exitCode = 2; });
+async function run(argv, options) {
+  const opts = parseArgs(argv);
+  const registry = loadAll(options.root);
+  const cmd = opts._[0] || "help";
+  if (cmd === "pick") return cmdPick(registry, opts);
+  if (cmd === "check") return cmdCheck(registry, opts);
+  if (cmd === "list") return cmdList(registry, opts);
+  if (cmd === "validate") return cmdValidate(registry);
+  if (cmd === "quiz") return cmdQuiz(registry, opts, options.input);
+  out("Commands: quiz, pick, check, list, validate. See the top of cli.js or the README.");
+  return 0;
+}
+
+module.exports = { main, parseArgs };
+
+if (require.main === module) {
+  main(process.argv.slice(2)).then((code) => { process.exitCode = code; });
+}

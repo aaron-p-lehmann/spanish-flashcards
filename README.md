@@ -72,5 +72,11 @@ I got wrong.
 
 ## Tests
 
-`npm test` runs them with Node's built-in test runner (no installs). They run on
-every push and pull request, and `main` needs them to pass before a merge.
+The page itself needs nothing installed. The tests need Node.js 22.8 or newer
+and one test-only package, jsdom, which lets the tests run the page without a
+browser. Run `npm install` once, then `npm test`.
+
+The tests fail if they cover less than 90% of the code, counting lines,
+branches and functions separately (word files, settings files and the tests
+themselves don't count). They run on every push and pull request, and `main`
+needs them to pass before a merge.
