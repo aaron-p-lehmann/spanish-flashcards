@@ -112,6 +112,10 @@ he confirms them, treat them as proposals, not his rules.
 
 - The page runs by opening `index.html`: no server, no build step, nothing to install. Only the
   tests and the command line need Node.js. **(repo)**
+- Types are written as JSDoc comments (`/** @param {Card} card */`) and checked with the TypeScript
+  compiler (`tsc --checkJs --noEmit`) as part of `npm test`. Plain JavaScript, not TypeScript, so
+  there is still no build step. Not set up yet.
+  ([PR 3](https://github.com/aaron-p-lehmann/spanish-flashcards/pull/3#discussion_r5050650575))
 - Every file runs in strict mode (`"use strict"`). **(repo)**
 - Declare names with `const`, or `let` when they change; never `var`. The browsers and Node versions
   this repo supports all have both. **(suggested)**
