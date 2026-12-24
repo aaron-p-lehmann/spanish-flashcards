@@ -104,28 +104,27 @@ numbers are echo-house-sim's pull requests.
 
 ## This repo only (the Spanish flashcards)
 
-Joseph hasn't reviewed this part yet. Each line says what it rests on: **(repo)** means it's what
-the repo does today, **(suggested)** means it's a proposal drawn from the shared rules above. Until
-he confirms them, treat them as proposals, not his rules.
+Joseph reviewed and accepted these rules on
+[PR 3](https://github.com/aaron-p-lehmann/spanish-flashcards/pull/3#issuecomment-8048180715).
 
 ### JavaScript
 
 - The page runs by opening `index.html`: no server, no build step, nothing to install. Only the
-  tests and the command line need Node.js. **(repo)**
+  tests and the command line need Node.js.
 - Types are written as JSDoc comments (`/** @param {Card} card */`) and checked with the TypeScript
   compiler (`tsc --checkJs --noEmit`) as part of `npm test`. Plain JavaScript, not TypeScript, so
   there is still no build step. Not set up yet.
   ([PR 3](https://github.com/aaron-p-lehmann/spanish-flashcards/pull/3#discussion_r5050650575))
-- Every file runs in strict mode (`"use strict"`). **(repo)**
+- Every file runs in strict mode (`"use strict"`).
 - Declare names with `const`, or `let` when they change; never `var`. The browsers and Node versions
-  this repo supports all have both. **(suggested)**
+  this repo supports all have both.
 - Give a required module a full, plain name and reach its parts through it:
   `const flashcards = require("../lib/flashcards")`, then `flashcards.checkAnswer(...)`. Not a
   one-letter name like `F`, and not pulling names out with `const { loadAll } = require(...)`, which
   reads as an undefined variable until you scroll to the top (the same reason as his Python import
-  rule). **(suggested)**
+  rule).
 - Lint with ESLint at 100 characters, with one statement per line (`max-statements-per-line`). No
-  Prettier. Not set up yet. **(suggested)**
+  Prettier. Not set up yet.
 - Single-letter names are out, whatever a linter allows or misses: "Single letter names are bad, I
   don't care what the linter thinks."
   ([PR 3](https://github.com/aaron-p-lehmann/spanish-flashcards/pull/3#discussion_r5050631412))
@@ -134,25 +133,24 @@ he confirms them, treat them as proposals, not his rules.
 
 - Word and settings files are `.js`, not `.json`, because browsers won't let a page opened from a
   file read JSON. They hold data only: one `FLASHCARDS.add(...)`, `FLASHCARDS.spacing(...)` or
-  `FLASHCARDS.speech(...)` call, with no logic. **(repo)**
+  `FLASHCARDS.speech(...)` call, with no logic.
 - The card format is described once, in the README's "Adding cards" section. A word file's note
   holds only its lesson's name and where its words come from (the lesson and date), per the DRY
-  rule above. **(suggested)**
-- A card is one value, so it goes on one line. **(suggested)** Open question: a card often runs past
-  100 characters, so either cards may run long (with a line-level exception the linter accepts) or
-  long cards split one field per line.
-- Each lesson's new words go in a new word file, listed in `words/list.js`. **(repo)**
+  rule above.
+- A card is one value, so it goes on one line, even past 100 characters. The line-length check
+  gets an exception on the block of cards, never a global one.
+- Each lesson's new words go in a new word file, listed in `words/list.js`.
 - Things a person may want to tune, like review spacing and the voice, live in `settings/`, not in
-  the code. **(repo)**
+  the code.
 - Word files are checked when they load: the page lists problems at the top, and
-  `node cli.js validate` prints them. **(repo)**
+  `node cli.js validate` prints them.
 
 ### Tests
 
 - `npm test` runs Node's built-in test runner, with jsdom so the page can be tested without a
-  browser. **(repo)**
+  browser.
 - Coverage must be at least 90% for lines, branches and functions, each counted separately, with
   word files, settings files and the tests themselves left out. This is stricter than the shared
-  rule, which counts lines only. **(repo)**
+  rule, which counts lines only.
 - The tests run on every push and pull request, and `main` needs them to pass before a merge.
-  **(repo)**
+
