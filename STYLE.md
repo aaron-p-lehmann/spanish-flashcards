@@ -120,9 +120,11 @@ he confirms them, treat them as proposals, not his rules.
   one-letter name like `F`, and not pulling names out with `const { loadAll } = require(...)`, which
   reads as an undefined variable until you scroll to the top (the same reason as his Python import
   rule). **(suggested)**
-- Lint with ESLint at 100 characters, using its own rules for single-letter names (`id-length`)
-  and one statement per line (`max-statements-per-line`). No Prettier. Not set up yet.
-  **(suggested)**
+- Lint with ESLint at 100 characters, with one statement per line (`max-statements-per-line`). No
+  Prettier. Not set up yet. **(suggested)**
+- Single-letter names are out, whatever a linter allows or misses: "Single letter names are bad, I
+  don't care what the linter thinks."
+  ([PR 3](https://github.com/aaron-p-lehmann/spanish-flashcards/pull/3#discussion_r5050631412))
 
 ### Word and settings files
 
